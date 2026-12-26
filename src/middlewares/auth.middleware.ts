@@ -14,6 +14,8 @@ interface AuthPayload extends jwt.JwtPayload {
 export const authenticate: RequestHandler = (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
+        console.log("AuthHrader/.................");
+        
         if (!authHeader?.startsWith("Bearer")) {
             res.status(401).json({
                 success: false,

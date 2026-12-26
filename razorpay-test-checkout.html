@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Razorpay Test Checkout</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+  <h2>Razorpay Payment Testing</h2>
+
+  <label>JWT Token:</label>
+  <input id="token" type="text" placeholder="Enter JWT token">
+  <br><br>
+
+  <label>Order ID:</label>
+  <input id="orderId" type="number" placeholder="Enter internal order ID">
+  <br><br>
+
+  <label>Razorpay Key ID:</label>
+  <input id="keyId" type="text" placeholder="rzp_test_xxxxx">
+  <br><br>
+
+  <button onclick="createPayment()">Pay Now</button>
+
+  <pre id="result"></pre>
+
+  <script>
+    const API_URL = "http://localhost:3000";
+
+    async function createPayment() {
+      const token = document.getElementById("token").value.trim();
+      const orderId = Number(document.getElementById("orderId").value);
+      const keyId = document.getElementById("keyId").value.trim();
+
+      try {
+        // Step 1: Create payment in backend
+        const response = await fetch(`${API_URL}/api/payment/create`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+            "Idempotency-Key": crypto.randomUUID()
+          },
+          body: JSON.stringify({
+            orderId,
+            provider: "RAZORPAY"
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Payment creation failed");
+        }
+
+        const payment = result.data;
+
+        // Step 2: Open Razorpay Checkout
+        const options = {
+          key: keyId,
+          amount: payment.amount,
+          currency: payment.currency,
+          name: "Book Management System",
+          description: "Book purchase",
+          order_id: payment.gatewayOrderId,
+
+          // Step 3: Receive Razorpay response
+          handler: async function (checkoutResponse) {
+            document.getElementById("result").textContent =
+              "Checkout completed. Verifying payment...";
+
+            try {
+              // Step 4: Verify payment in backend
+              const verifyResponse = await fetch(
+                `${API_URL}/api/payment/verify`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                  },
+                  body: JSON.stringify({
+                    paymentId: payment.paymentId,
+                    gatewayPaymentId:
+                      checkoutResponse.razorpay_payment_id,
+                    signature:
+                      checkoutResponse.razorpay_signature
+                  })
+                }
+              );
+
+              const verifyResult = await verifyResponse.json();
+
+              document.getElementById("result").textContent =
+                JSON.stringify(verifyResult, null, 2);
+
+            } catch (error) {
+              document.getElementById("result").textContent =
+                "Verification error: " + error.message;
+            }
+          }
+        };
+
+        const razorpay = new Razorpay(options);
+
+        razorpay.on("payment.failed", function (response) {
+          document.getElementById("result").textContent =
+            JSON.stringify(response.error, null, 2);
+        });
+
+        razorpay.open();
+
+      } catch (error) {
+        document.getElementById("result").textContent =
+          "Error: " + error.message;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -10,4 +10,10 @@
  */
 export type * from './models/User.js'
 export type * from './models/Book.js'
+export type * from './models/Order.js'
+export type * from './models/OrderItem.js'
+export type * from './models/Payment.js'
+export type * from './models/Refund.js'
+export type * from './models/WebhookEvent.js'
+export type * from './models/OutboxEvent.js'
 export type * from './commonInputTypes.js'

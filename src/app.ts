@@ -5,15 +5,26 @@ import { prisma } from "./config/prisma";
 import { errorHandler } from "./middlewares/error.middleware";
 import userrouter from "./routes/user.routes";
 import bookrouter from "./routes/book.routes";
+import orderrouter from "./routes/order.route";
+import paymentrouter from "./routes/payment.route";
+import refundrouter from "./routes/refund.routes";
+import webhookrouter from "./routes/webhook.route";
+// import orderrouter from "./routes/payment.route";
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 
 app.use(cors());
 app.use(helmet());
+app.use("/api/webhooks",webhookrouter)
+
 app.use(express.json())
 
 app.use("/api/users",userrouter)
 app.use("/api/book",bookrouter)
+// app.use("/api/order",orderrouter)
+app.use("/api/order",orderrouter)
+app.use("/api/payment",paymentrouter)
+app.use("/api/refund",refundrouter)
 app.get("/api/health",(_req,_res)=>{
     _res.status(200).json({
         success: true,

@@ -5,13 +5,14 @@ import { updateBookInput } from "../validators/updatebook.validator";
 import { publishNotification } from "./notification.service";
 
 export async function createBookService(input: createBookInput) {
-    
+    const priceAtPaise = Math.round(input.price * 100);
     const book = await prisma.book.create({
         data: {
             description: input.description!,
             author: input.author,
             title: input.title,
-            publishedAt: input.publishedAt!
+            publishedAt: input.publishedAt!,
+            price: priceAtPaise
         }
     })
     try{
