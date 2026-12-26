@@ -1,0 +1,16 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const validate_1 = require("../middlewares/validate");
+const book_validator_1 = require("../validators/book.validator");
+const updatebook_validator_1 = require("../validators/updatebook.validator");
+const book_controller_1 = require("../controllers/book.controller");
+const auth_middleware_1 = require("../middlewares/auth.middleware");
+const authorize_middleware_1 = require("../middlewares/authorize.middleware");
+const router = (0, express_1.Router)();
+router.post('/create', (0, validate_1.validateBody)(book_validator_1.createBookSchema), auth_middleware_1.authenticate, (0, authorize_middleware_1.authorizeRoles)("ADMIN"), book_controller_1.createBook);
+router.patch('/:id', (0, validate_1.validateBody)(updatebook_validator_1.updateBookSchema), auth_middleware_1.authenticate, (0, authorize_middleware_1.authorizeRoles)("ADMIN"), book_controller_1.updateTheBook);
+router.get('/all', auth_middleware_1.authenticate, book_controller_1.getBookAll);
+router.get('/:id', book_controller_1.getBookById);
+router.delete('/:id', auth_middleware_1.authenticate, (0, authorize_middleware_1.authorizeRoles)("ADMIN"), book_controller_1.deleteTheBook);
+exports.default = router;

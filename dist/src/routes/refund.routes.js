@@ -1,0 +1,10 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const validate_1 = require("../middlewares/validate");
+const payment_refund_validator_1 = require("../validators/payment.refund.validator");
+const auth_middleware_1 = require("../middlewares/auth.middleware");
+const refund_controller_1 = require("../controllers/refund.controller");
+const router = (0, express_1.Router)();
+router.post("/create", (0, validate_1.validateBody)(payment_refund_validator_1.refundSchema), auth_middleware_1.authenticate, refund_controller_1.refundPayment);
+exports.default = router;
