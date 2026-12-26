@@ -18,6 +18,7 @@ const getRetryDelay = (attempts: number):number => {
     
     const jitter = Math.floor(Math.random() * 1000);
     return exponentialDelay + jitter;
+    
 }
 
 export const publishOutboxEvents = async() : Promise<void> => {
