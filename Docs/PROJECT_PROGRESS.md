@@ -185,3 +185,136 @@ Target timeline: 4–6 months, primarily weekend development.
 - Shared infrastructure layer.
 - No microservices initially.
 - Background notification processing through AWS Lambda and SQS.
+
+
+
+
+
+
+
+BookManagement/
+│
+├── prisma/
+│   ├── schema.prisma
+│   ├── migrations/
+│   └── seed.ts
+│
+├── src/
+│   │
+│   ├── config/
+│   │   ├── env.ts
+│   │   ├── cors.ts
+│   │   └── app.config.ts
+│   │
+│   ├── infrastructure/
+│   │   ├── database/
+│   │   │   └── prisma.ts
+│   │   │
+│   │   ├── payment/
+│   │   │   ├── payment.gateway.interface.ts
+│   │   │   ├── payment.gateway.factory.ts
+│   │   │   └── gateways/
+│   │   │       ├── razorpay.gateway.ts
+│   │   │       └── stripe.gateway.ts
+│   │   │
+│   │   ├── email/
+│   │   │   └── ses.email.provider.ts
+│   │   │
+│   │   └── queue/
+│   │       └── sqs.publisher.ts
+│   │
+│   ├── modules/
+│   │   │
+│   │   ├── auth/
+│   │   │   ├── auth.routes.ts
+│   │   │   ├── auth.controller.ts
+│   │   │   ├── auth.service.ts
+│   │   │   ├── auth.repository.ts
+│   │   │   ├── auth.validator.ts
+│   │   │   └── auth.types.ts
+│   │   │
+│   │   ├── users/
+│   │   │   ├── user.routes.ts
+│   │   │   ├── user.controller.ts
+│   │   │   ├── user.service.ts
+│   │   │   ├── user.repository.ts
+│   │   │   └── user.validator.ts
+│   │   │
+│   │   ├── addresses/
+│   │   │   ├── address.routes.ts
+│   │   │   ├── address.controller.ts
+│   │   │   ├── address.service.ts
+│   │   │   ├── address.repository.ts
+│   │   │   └── address.validator.ts
+│   │   │
+│   │   ├── books/
+│   │   │   ├── book.routes.ts
+│   │   │   ├── book.controller.ts
+│   │   │   ├── book.service.ts
+│   │   │   ├── book.repository.ts
+│   │   │   └── book.validator.ts
+│   │   │
+│   │   ├── categories/
+│   │   │
+│   │   ├── wishlist/
+│   │   │
+│   │   ├── cart/
+│   │   │
+│   │   ├── inventory/
+│   │   │
+│   │   ├── orders/
+│   │   │
+│   │   ├── tracking/
+│   │   │
+│   │   ├── payments/
+│   │   │
+│   │   ├── refunds/
+│   │   │
+│   │   ├── reviews/
+│   │   │
+│   │   ├── coupons/
+│   │   │
+│   │   └── admin/
+│   │
+│   ├── workers/
+│   │   └── notification/
+│   │       ├── handler.ts
+│   │       └── email.service.ts
+│   │
+│   ├── middlewares/
+│   │   ├── auth.middleware.ts
+│   │   ├── role.middleware.ts
+│   │   ├── error.middleware.ts
+│   │   └── rate-limit.middleware.ts
+│   │
+│   ├── common/
+│   │   ├── errors/
+│   │   ├── utils/
+│   │   ├── constants/
+│   │   └── types/
+│   │
+│   ├── routes/
+│   │   └── index.ts
+│   │
+│   ├── app.ts
+│   └── server.ts
+│
+├── tests/
+│   ├── unit/
+│   └── integration/
+│
+├── docs/
+│   ├── PROJECT_PROGRESS.md
+│   ├── ARCHITECTURE.md
+│   ├── DATABASE_DESIGN.md
+│   └── API_DOCUMENTATION.md
+│
+├── scripts/
+│   └── create-admin.ts
+│
+├── .env
+├── .env.example
+├── .gitignore
+├── package.json
+├── pnpm-lock.yaml
+└── tsconfig.json
