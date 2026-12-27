@@ -9,6 +9,7 @@ import orderrouter from "./routes/order.route";
 import paymentrouter from "./routes/payment.route";
 import refundrouter from "./routes/refund.routes";
 import webhookrouter from "./routes/webhook.route";
+import authrouter from "./auth/auth.route";
 // import orderrouter from "./routes/payment.route";
 const app = express();
 const port = Number(process.env.PORT) || 3000;
@@ -19,35 +20,37 @@ app.use("/api/webhooks",webhookrouter)
 
 app.use(express.json())
 
-app.use("/api/users",userrouter)
-app.use("/api/book",bookrouter)
-// app.use("/api/order",orderrouter)
-app.use("/api/order",orderrouter)
-app.use("/api/payment",paymentrouter)
-app.use("/api/refund",refundrouter)
-app.get("/api/health",(_req,_res)=>{
-    _res.status(200).json({
-        success: true,
-        message: "Yeah it is running"
-    })
-})
+app.use("/api/auth",authrouter);
 
-app.get("/api/db-health",async(req,res)=>{
-    try{
-        await prisma.$queryRaw `SELECT 1`;
-        res.status(200).json({
-              success: true,
-              message: "Database connection successful",
-        })
-    }catch(err){
-        console.error("Database health check failed",err);
-        res.status(500).json({
-            success: false,
-            message: "Database helath check failed"
-        })
+// app.use("/api/users",userrouter)
+// app.use("/api/book",bookrouter)
+// // app.use("/api/order",orderrouter)
+// app.use("/api/order",orderrouter)
+// app.use("/api/payment",paymentrouter)
+// app.use("/api/refund",refundrouter)
+// app.get("/api/health",(_req,_res)=>{
+//     _res.status(200).json({
+//         success: true,
+//         message: "Yeah it is running"
+//     })
+// })
+
+// app.get("/api/db-health",async(req,res)=>{
+//     try{
+//         await prisma.$queryRaw `SELECT 1`;
+//         res.status(200).json({
+//               success: true,
+//               message: "Database connection successful",
+//         })
+//     }catch(err){
+//         console.error("Database health check failed",err);
+//         res.status(500).json({
+//             success: false,
+//             message: "Database helath check failed"
+//         })
         
-    }
-})
+//     }
+// })
 
 app.use(errorHandler);
 export default app;

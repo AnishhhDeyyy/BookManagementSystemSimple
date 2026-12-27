@@ -1,0 +1,18 @@
+import {email, z} from "zod";
+export const signupSchema = z.object({
+    name: z.string().trim().min(2).max(100),
+    email: z.string().trim().email().transform((value) => value.toLowerCase()),
+    password: z.string().min(8).max(72),
+    phone: z.string()
+  .trim()
+  .regex(/^\+?[1-9]\d{7,14}$/, "Invalid phone number")
+  .optional(),
+}).strict();
+
+export const verfiyEmailSchema = z.object({
+    email: z.string().trim().email().transform((value) => value.toLowerCase()),
+    otp: z.string().regex(/^\d{6}$/, "OTP must contain exactly 6 digits")
+}).strict();
+
+export type SignupInput = z.infer<typeof signupSchema>
+export type VerifyEmailInput = z.infer<typeof verfiyEmailSchema>

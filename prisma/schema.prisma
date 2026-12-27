@@ -17,7 +17,7 @@ enum Role {
   ADMIN
 }
 
-enum OrderStatus{
+enum OrderStatus {
   PENDING
   PAID
   CANCELLED
@@ -25,7 +25,7 @@ enum OrderStatus{
   REFUNDED
 }
 
-enum PaymentStatus{
+enum PaymentStatus {
   CREATED
   PENDING
   SUCCESS
@@ -33,149 +33,182 @@ enum PaymentStatus{
   REFUNDED
   PARTIALLY_REFUNDED
 }
-enum PaymentProvider{
+
+enum PaymentProvider {
   RAZORPAY
   STRIPE
 }
 
-enum RefundStatus{
+enum RefundStatus {
   PENDING
   PROCESSED
   FAILED
 }
 
-enum OutboxEventType{
+enum OutboxEventType {
   PAYMENT_SUCCESS
   REFUND_PROCESSED
 }
-enum OutboxEventStatus{
+
+enum OutboxEventStatus {
   PENDING
   PROCESSING
   PUBLISHED
   FAILED
 }
-model User {
-  id String @id @default(uuid())
-  name String
-  email String @unique
-  password String 
-  phone String?
-  role Role @default(USER)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 
-  orders Order[]
+model User {
+  id              String   @id @default(uuid())
+  name            String
+  email           String   @unique
+  password        String
+  phone           String?
+  role            Role     @default(USER)
+  isEmailVerified Boolean  @default(false)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  orders        Order[]
+  refreshTokens RefreshToken[]
+  emailOTPs     EmailOTP[]
 }
 
-model Book{
-  id String @id @default(uuid())
-  title String
-  author String
+model EmailOTP {
+  id        String    @id @default(uuid())
+  email     String
+  otpHash   String
+  expiresAt DateTime
+  attempts  Int       @default(0)
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email, createdAt])
+  @@index([expiresAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Book {
+  id          String   @id @default(uuid())
+  title       String
+  author      String
   description String
   price       Int
   publishedAt DateTime
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   orderItems OrderItem[]
 }
 
-model Order{
-  id Int @id @default(autoincrement())
-  userId String 
-  totalAmount Int 
-  currency String @default("INR")
-  status OrderStatus @default(PENDING)
+model Order {
+  id          Int         @id @default(autoincrement())
+  userId      String
+  totalAmount Int
+  currency    String      @default("INR")
+  status      OrderStatus @default(PENDING)
 
-  items  OrderItem[]
-  payments Payment[]
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  items     OrderItem[]
+  payments  Payment[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
 
-  user User @relation(fields: [userId], references: [id],onDelete: Restrict)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
 
-  @@index([userId,createdAt])
+  @@index([userId, createdAt])
   @@index([status])
-  
-}
-model OrderItem{
-
-id Int @id @default(autoincrement())
-orderId Int
-bookId String
-quantity Int @default(1)
-priceAtPurchase Int 
-
-order Order @relation(fields: [orderId],references: [id], onDelete: Restrict)
-book  Book @relation(fields: [bookId],references: [id],onDelete: Restrict)
 }
 
-model Payment{
-    id               Int           @id @default(autoincrement())
+model OrderItem {
+  id              Int    @id @default(autoincrement())
+  orderId         Int
+  bookId          String
+  quantity        Int    @default(1)
+  priceAtPurchase Int
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  book  Book  @relation(fields: [bookId], references: [id], onDelete: Restrict)
+}
+
+model Payment {
+  id               Int             @id @default(autoincrement())
   orderId          Int
   provider         PaymentProvider
   amount           Int
-  currency         String        @default("INR")
-  status           PaymentStatus @default(CREATED)
-  idempotencyKey   String        @unique
-  gatewayOrderId   String?       @unique
-  gatewayPaymentId String?       @unique
+  currency         String          @default("INR")
+  status           PaymentStatus   @default(CREATED)
+  idempotencyKey   String          @unique
+  gatewayOrderId   String?         @unique
+  gatewayPaymentId String?         @unique
 
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
-
-  order            Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  refund Refund[]
-  @@index([orderId, status])
-  
-}
-
-
-
-model Refund{
-  id Int @id @default(autoincrement())
-  paymentId Int
-  gatewayRefundId String? @unique
-  amount Int
-  currency String @default("INR")
-  status RefundStatus @default(PENDING)
-  idempotencyKey String @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
-  @@index([paymentId,status])
 
+  order  Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  refund Refund[]
+
+  @@index([orderId, status])
 }
 
-model WebhookEvent{
-  id Int  @id @default(autoincrement())
-  provider PaymentProvider
-  eventId String
-  event String
+model Refund {
+  id              Int          @id @default(autoincrement())
+  paymentId       Int
+  gatewayRefundId String?      @unique
+  amount          Int
+  currency        String       @default("INR")
+  status          RefundStatus @default(PENDING)
+  idempotencyKey  String       @unique
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  payment         Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId, status])
+}
+
+model WebhookEvent {
+  id          Int             @id @default(autoincrement())
+  provider    PaymentProvider
+  eventId     String
+  event       String
   processedAt DateTime
-  createdAt DateTime @default(now())
-  @@unique([provider,eventId])
-  @@index([event,createdAt])
+  createdAt   DateTime        @default(now())
 
+  @@unique([provider, eventId])
+  @@index([event, createdAt])
 }
 
-model OutboxEvent{
-  id Int @id @default(autoincrement())
-  eventId String @unique @default(uuid())
-  eventType OutboxEventType
+model OutboxEvent {
+  id            Int             @id @default(autoincrement())
+  eventId       String          @unique @default(uuid())
+  eventType     OutboxEventType
   aggregateType String
-  aggregateId Int
-  payload Json
+  aggregateId   Int
+  payload       Json
 
-  status OutboxEventStatus @default(PENDING)
-  attempts Int @default(0)
+  status       OutboxEventStatus @default(PENDING)
+  attempts     Int               @default(0)
   processingAt DateTime?
-  nextRetryAt DateTime?
-  lastError String?
-  claimToken String?
-  createdAt DateTime @default(now())
-  publishedAt DateTime?
+  nextRetryAt  DateTime?
+  lastError    String?
+  claimToken   String?
+  createdAt    DateTime          @default(now())
+  publishedAt  DateTime?
 
-  @@index([status,nextRetryAt,createdAt])
-  @@index([aggregateType,aggregateId])
+  @@index([status, nextRetryAt, createdAt])
+  @@index([aggregateType, aggregateId])
 }
