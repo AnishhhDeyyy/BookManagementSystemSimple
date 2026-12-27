@@ -1,16 +1,21 @@
-import { createHmac, hash, randomInt } from "node:crypto";
-import { ResendEmailOtpInput, SignupInput, VerifyEmailInput } from "./auth.validator";
+import { createHmac, hash, randomInt, randomUUID } from "node:crypto";
+import { LoginInput, ResendEmailOtpInput, SignupInput, VerifyEmailInput } from "./auth.validator";
 import { prisma } from "../config/prisma";
 import { HttpError } from "../utils/http-error";
 import bcrypt, { compare } from "bcryptjs";
 import { brevoEmailProvider } from "../Infra/email/brevo-email.provider";
-import { compareOtp } from "./auth.helper";
+import { compareOtp, generateRefreshToken, hashRefreshToken } from "./auth.helper";
+import { input } from "zod";
+import { generateAccessToken } from "../utils/jwt";
+import jwt from "jsonwebtoken"
+
 const OTP_EXPIRY_MINUTES = 10;
 const MAX_OTP_ATTEMPTS = 5;
 const OTP_RESEND_COOLDOWN_SECONDS = 60;
 
 const MAX_OTP_RESENDS_PER_HOUR = 5;
-
+const ACCESS_TOKEN_EXPIRY = "15m";
+const REFRESH_TOKEN_EXPIRY_DAYS = 7;
 
 const hashOtp = (otp: string): string => {
     const secret = process.env.OTP_HASH_SECRET;
@@ -266,4 +271,78 @@ export const resendOtpEmailService = async(input: ResendEmailOtpInput) => {
       "Unable to send verification email. Please try again later."
     );
     }
+}
+
+export const authLoginService = async(input: LoginInput) => {
+    const { email,password } = input;
+    const user = await prisma.user.findUnique({
+        where: {email},
+        select:{
+             id: true,
+            name: true,
+            email: true,
+            password: true,
+            role: true,
+            isEmailVerified: true,
+            isActive: true,
+        }
+    });
+
+    if(!user){
+        throw new HttpError(401,"Invalid Email or Password");
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+        password,
+        user.password
+    );
+
+    if(!isPasswordValid){
+        throw new HttpError(401,"Invalid email or password");
+    }
+
+    if(!user.isEmailVerified){
+         throw new HttpError(403, "Please verify your email before logging in");
+    }
+     if (!user.isActive) {
+    throw new HttpError(403, "Your account is inactive");
+  }
+   const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
+
+  if (!accessTokenSecret || accessTokenSecret.length < 32) {
+    throw new Error("ACCESS_TOKEN_SECRET is not configured securely");
+  }
+  const accessToken = jwt.sign({
+     sub: user.id,
+      role: user.role,
+  },
+accessTokenSecret,
+{
+    expiresIn: ACCESS_TOKEN_EXPIRY
+}
+)
+  const refreshToken = generateRefreshToken();
+  const tokenHash = hashRefreshToken(refreshToken);
+  const familyId = randomUUID();
+  const expiresAt = new Date(Date.now() + REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 *60 *1000);
+
+  await prisma.refreshToken.create({
+    data:{
+        userId: user.id,
+        tokenHash,
+        familyId,
+        expiresAt
+    }
+  });
+  const authResponse = {
+  user: {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  },
+  accessToken,
+  refreshToken,
+};
+  return authResponse;
 }

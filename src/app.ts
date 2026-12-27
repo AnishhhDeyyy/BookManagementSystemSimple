@@ -10,12 +10,15 @@ import paymentrouter from "./routes/payment.route";
 import refundrouter from "./routes/refund.routes";
 import webhookrouter from "./routes/webhook.route";
 import authrouter from "./auth/auth.route";
+import cookieParser from "cookie-parser";
+
 // import orderrouter from "./routes/payment.route";
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 
 app.use(cors());
 app.use(helmet());
+app.use(cookieParser());
 app.use("/api/webhooks",webhookrouter)
 
 app.use(express.json())

@@ -20,6 +20,20 @@ export const resendEmailOtpSchema = z.object({
     .email()
     .transform((value) => value.toLowerCase()),
 }).strict();
+
+
+export const loginSchema = z.object({
+     email: z.string()
+    .trim()
+    .email("Invalid email address")
+    .transform((value) => value.toLowerCase()),
+
+  password: z.string()
+    .min(8, "Password must be at least 8 characters")
+    .max(72, "Password is too long"),
+}).strict()
+
 export type SignupInput = z.infer<typeof signupSchema>
 export type VerifyEmailInput = z.infer<typeof verfiyEmailSchema>
 export type ResendEmailOtpInput = z.infer<typeof resendEmailOtpSchema>
+export type LoginInput = z.infer< typeof loginSchema>

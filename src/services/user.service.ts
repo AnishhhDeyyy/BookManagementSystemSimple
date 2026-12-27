@@ -4,7 +4,7 @@ import { UpdateUserInput } from "../validators/updateuser.validator";
 import { RegisterTypeInput } from "../validators/user.validator";
 import { HttpError } from "../utils/http-error";
 import { generateAccessToken } from "../utils/jwt";
-import bcrypt from "bcrypt"
+import bcrypt from "bcryptjs"
 import { jwt } from "zod";
 export async function registerUserService(input: RegisterTypeInput) {
     const existingUser = await prisma.user.findUnique({
@@ -162,10 +162,7 @@ export async function loginService(input: LoginInput) {
        name: user.name,
        phone: user.phone,
        role: user.role,
-       accessToken: generateAccessToken({
-           userId: user.id,
-           role: user.role
-       })
+       accessToken: accessToken
 
     };
 }
