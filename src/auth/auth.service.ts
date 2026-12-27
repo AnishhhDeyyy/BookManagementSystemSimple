@@ -1,5 +1,5 @@
 import { createHmac, hash, randomInt } from "node:crypto";
-import { SignupInput, VerifyEmailInput } from "./auth.validator";
+import { ResendEmailOtpInput, SignupInput, VerifyEmailInput } from "./auth.validator";
 import { prisma } from "../config/prisma";
 import { HttpError } from "../utils/http-error";
 import bcrypt, { compare } from "bcryptjs";
@@ -7,6 +7,11 @@ import { brevoEmailProvider } from "../Infra/email/brevo-email.provider";
 import { compareOtp } from "./auth.helper";
 const OTP_EXPIRY_MINUTES = 10;
 const MAX_OTP_ATTEMPTS = 5;
+const OTP_RESEND_COOLDOWN_SECONDS = 60;
+
+const MAX_OTP_RESENDS_PER_HOUR = 5;
+
+
 const hashOtp = (otp: string): string => {
     const secret = process.env.OTP_HASH_SECRET;
 
@@ -179,4 +184,86 @@ export const verifyEmailService = async(input: VerifyEmailInput) => {
     return updatedUser;
     });
     return result;   
+}
+
+export const resendOtpEmailService = async(input: ResendEmailOtpInput) => {
+    const { email } = input;
+    const user = await prisma.user.findUnique({
+        where: {email},
+        select: {
+            id: true,
+            email: true,
+            isEmailVerified: true
+        }
+    });
+    if(!user){
+        throw new HttpError(404,"Account not found");
+    }   
+    
+    if(user.isEmailVerified){
+        throw new HttpError(409,"Email is already verified");
+    }
+
+    const now = new Date();
+    const oneHourAgo = new Date(now.getTime() - 60*60*1000);
+    const recentOtps = await prisma.emailOTP.findMany({
+        where: {
+            userId: user.id,
+            createdAt: {
+                gte: oneHourAgo
+            }
+        },
+        orderBy:{
+            createdAt: "desc"
+        },
+        select:{
+            createdAt: true
+        }
+    });
+    if(recentOtps.length >= MAX_OTP_ATTEMPTS){
+        throw new HttpError(429,"Too Many OTP Requests.Try again Later")
+    }
+    if(recentOtps.length > 0){
+        const lastOtp = recentOtps[0];
+        const diffSeconds = (now.getTime() - lastOtp.createdAt.getTime()) / 1000;
+        if(diffSeconds < OTP_RESEND_COOLDOWN_SECONDS){
+            throw new HttpError(429,
+        "Please wait before requesting another OTP.");
+        }
+    }
+        const otp = randomInt(100000, 1000000).toString();
+    const otpHash = hashOtp(otp);
+    const expiresAt = new Date(now.getTime() + OTP_EXPIRY_MINUTES * 60 *1000);
+
+    await prisma.$transaction(async (tx) => {
+        await tx.emailOTP.updateMany({
+            where: {
+                userId: user.id,
+                usedAt: null,
+            },
+            data:{
+                usedAt: now
+
+            }
+        })
+        await tx.emailOTP.create({
+            data: {
+                userId: user.id,
+                email: user.email,
+                otpHash,
+                expiresAt
+            }
+        })
+    })
+
+    try{
+        await brevoEmailProvider.sendOtpEmail(user.email,otp);
+    }catch(err){
+          console.error("Resend OTP email failed:", err);
+
+    throw new HttpError(
+      503,
+      "Unable to send verification email. Please try again later."
+    );
+    }
 }

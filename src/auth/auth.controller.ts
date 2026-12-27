@@ -1,7 +1,7 @@
 import { NextFunction, Response,Request } from "express";
 import { sendSuccess } from "../utils/response";
 import { prisma } from "../config/prisma";
-import { signupService, verifyEmailService } from "./auth.service";
+import { resendOtpEmailService, signupService, verifyEmailService } from "./auth.service";
 import { input } from "zod";
 
 export const signup = async(req:Request,res: Response,next:NextFunction):Promise<void> =>{
@@ -22,4 +22,13 @@ export const verifyEmail = async(req: Request, res: Response,next: NextFunction)
         next(error);
     }
 
+}
+
+export const resendOtpEmail = async(req: Request, res: Response , next: NextFunction): Promise<void> => {
+    try{
+        const result = await resendOtpEmailService(req.body);
+        sendSuccess(res,200,"Verification Code Sent Successfully",result);
+    }catch(error){
+        next(error);
+    }
 }

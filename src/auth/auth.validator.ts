@@ -14,5 +14,12 @@ export const verfiyEmailSchema = z.object({
     otp: z.string().regex(/^\d{6}$/, "OTP must contain exactly 6 digits")
 }).strict();
 
+export const resendEmailOtpSchema = z.object({
+    email: z.string()
+    .trim()
+    .email()
+    .transform((value) => value.toLowerCase()),
+}).strict();
 export type SignupInput = z.infer<typeof signupSchema>
 export type VerifyEmailInput = z.infer<typeof verfiyEmailSchema>
+export type ResendEmailOtpInput = z.infer<typeof resendEmailOtpSchema>
