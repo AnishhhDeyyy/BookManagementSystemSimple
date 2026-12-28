@@ -5,6 +5,8 @@ const payment_validator_1 = require("../validators/payment.validator");
 const payment_service_1 = require("../services/payment.service");
 const createPayment = async (req, res, next) => {
     try {
+        console.log("Inside Create Payment Controller");
+        // ("Inside Create Payment Controller");
         const parsedData = payment_validator_1.createPaymentSchema.safeParse(req.body);
         if (!parsedData.success) {
             res.status(400).json({

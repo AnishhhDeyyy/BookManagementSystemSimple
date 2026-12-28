@@ -1,8 +1,9 @@
 import { NextFunction, Response,Request } from "express";
-import { sendSuccess } from "../utils/response";
+import { sendSuccess, sendSuccessWithOutData } from "../utils/response";
 import { prisma } from "../config/prisma";
-import { authLoginService, resendOtpEmailService, signupService, verifyEmailService } from "./auth.service";
-import { input } from "zod";
+import { authLoginService, forgotPassword, refreshAccessToken, resendOtpEmailService, resetPassword, signupService, verifyEmailService } from "./auth.service";
+import { input, success } from "zod";
+import { ref } from "node:process";
 
 export const signup = async(req:Request,res: Response,next:NextFunction):Promise<void> =>{
     try{
@@ -49,3 +50,63 @@ export const login = async(req: Request,res: Response,next: NextFunction): Promi
         next(error);
     }
 }
+
+export const refershToken = async(req: Request,res:Response,next:NextFunction): Promise<void> => {
+    try{
+        const refreshToken = req.cookies?.refreshToken;
+        console.log("RefreshToken",typeof refreshToken);
+        
+        if(!refreshToken || typeof refreshToken !== "string"){
+            res.status(401).json({
+                success: false,
+                message: "Refresh Token is required"
+            });
+            return;
+        }
+        const result = await refreshAccessToken(refreshToken);
+        res.cookie("refreshToken",result.refreshToken,{
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/api/auth",
+            maxAge: result.refreshExpiresAt.getTime() - Date.now(),
+       });
+       const data = {
+        user: result.user,
+        accessToken: result.accessToken
+       }
+       sendSuccess(res,200,"Access Token refreshed Successfully",data);
+    }catch(error){
+        next(error);
+    }
+}
+
+export const forgotPasswordController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    await forgotPassword(req.body);
+
+    sendSuccessWithOutData(res, 200, 
+        "If an eligible account exists, a password reset code has been sent.");
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const resetPasswordController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    await resetPassword(req.body);
+
+    sendSuccessWithOutData(res, 200,
+        "Password reset successful. Please log in with your new password.");
+  } catch (error) {
+    next(error);
+  }
+};

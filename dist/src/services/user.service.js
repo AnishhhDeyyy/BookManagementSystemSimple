@@ -12,7 +12,7 @@ exports.loginService = loginService;
 const prisma_1 = require("../config/prisma");
 const http_error_1 = require("../utils/http-error");
 const jwt_1 = require("../utils/jwt");
-const bcrypt_1 = __importDefault(require("bcrypt"));
+const bcryptjs_1 = __importDefault(require("bcryptjs"));
 async function registerUserService(input) {
     const existingUser = await prisma_1.prisma.user.findUnique({
         where: {
@@ -22,7 +22,7 @@ async function registerUserService(input) {
     if (existingUser) {
         throw new http_error_1.HttpError(409, "Email is already registered");
     }
-    const hashedPassword = await bcrypt_1.default.hash(input.password, 12);
+    const hashedPassword = await bcryptjs_1.default.hash(input.password, 12);
     const user = await prisma_1.prisma.user.create({
         data: {
             name: input.name,
@@ -142,7 +142,7 @@ async function loginService(input) {
     if (!user) {
         throw new http_error_1.HttpError(401, "Invalid email or password");
     }
-    const isPasswordValid = await bcrypt_1.default.compare(input.password, user.password);
+    const isPasswordValid = await bcryptjs_1.default.compare(input.password, user.password);
     if (!isPasswordValid) {
         throw new http_error_1.HttpError(401, "Invalid email or password");
     }
@@ -155,9 +155,6 @@ async function loginService(input) {
         name: user.name,
         phone: user.phone,
         role: user.role,
-        accessToken: (0, jwt_1.generateAccessToken)({
-            userId: user.id,
-            role: user.role
-        })
+        accessToken: accessToken
     };
 }

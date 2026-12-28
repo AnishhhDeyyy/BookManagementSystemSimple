@@ -9,10 +9,14 @@
 * 🟢 You can import this file directly.
 */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.OutboxEventStatus = exports.OutboxEventType = exports.RefundStatus = exports.PaymentProvider = exports.PaymentStatus = exports.OrderStatus = exports.Role = void 0;
+exports.OutboxEventStatus = exports.OutboxEventType = exports.RefundStatus = exports.PaymentProvider = exports.PaymentStatus = exports.OrderStatus = exports.EmailOTPType = exports.Role = void 0;
 exports.Role = {
     USER: 'USER',
     ADMIN: 'ADMIN'
+};
+exports.EmailOTPType = {
+    EMAIL_VERIFICATION: 'EMAIL_VERIFICATION',
+    PASSWORD_RESET: 'PASSWORD_RESET'
 };
 exports.OrderStatus = {
     PENDING: 'PENDING',

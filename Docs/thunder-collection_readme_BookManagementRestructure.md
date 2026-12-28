@@ -14,9 +14,9 @@
 ```json
 {
   "name": "Test User",
-  "email": "makina6831@obcma.com",
+  "email": "venehi7633@indoroot.com",
   "password": "Test@123456",
-  "phone": "916596325698"
+  "phone": "916596325898"
 }
 ```
 
@@ -29,8 +29,8 @@
 
 ```json
 {
-  "email":"makina6831@obcma.com",
-  "otp": "565886"
+  "email":"venehi7633@indoroot.com",
+  "otp": "179491"
 }
 ```
 
@@ -56,8 +56,49 @@
 
 ```json
 {
-  "email":"makina6831@obcma.com",
-  "password":"Test@123456"
+  "email":"venehi7633@indoroot.com",
+  "password":"Test@1234"
+}
+```
+
+---
+
+### POST /api/auth/refresh
+- **Name**: RefreshToken
+- **Headers**:
+  - `Cookie`: `refreshToken=-G-dADgz0fy63KK7ozXKR_QVXJJolZ0VgFH2vHlh4WoIJfY-sA0HaHrcr3C5XYhSgI43MqUfY0wTBCjqMZW2Jg`
+
+**Request Body** (json):
+
+```json
+{}
+```
+
+---
+
+### POST /api/auth/forgot-password
+- **Name**: ForgotPassword
+
+**Request Body** (json):
+
+```json
+{
+  "email":"venehi7633@indoroot.com"
+}
+```
+
+---
+
+### POST /api/auth/reset-password
+- **Name**: Reset-password
+
+**Request Body** (json):
+
+```json
+{
+  "email": "venehi7633@indoroot.com",
+  "otp":"526572",
+  "newPassword": "Test@1234"
 }
 ```
 

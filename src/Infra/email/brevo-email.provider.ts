@@ -23,5 +23,24 @@ export const brevoEmailProvider: EmailProvider = {
         </div>
             `
         })
-    }
+    },
+
+    async sendPasswordResetOtpEmail(email:string,otp: string){
+        await brevo.transactionalEmails.sendTransacEmail({
+    sender: {
+      name: process.env.BREVO_SENDER_NAME!,
+      email: process.env.BREVO_SENDER_EMAIL!,
+    },
+    to: [{ email }],
+    subject: "Password reset verification code",
+    textContent: `Your password reset code is ${otp}. It expires in 10 minutes. If you did not request this, ignore this email.`,
+    htmlContent: `
+      <h2>Password reset</h2>
+      <p>Your password reset verification code is:</p>
+      <h1>${otp}</h1>
+      <p>This code expires in 10 minutes.</p>
+      <p>If you did not request this, you can ignore this email.</p>
+    `,
+  });
+}
 }

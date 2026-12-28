@@ -6,6 +6,23 @@ interface SuccessResponse<T>{
     data: T
 }
 
+interface SuccessWithoutDataResponse<T>{
+    success: true,
+    message: string
+}
+
+export function sendSuccessWithOutData<T>(
+    res: Response,
+    statusCode: number,
+    message: string
+){
+ const response : SuccessWithoutDataResponse<T> = {
+        success: true,
+        message,
+    }
+    return res.status(statusCode).json(response);
+}
+
 export function sendSuccess<T>(
     res: Response,
     statusCode: number,
