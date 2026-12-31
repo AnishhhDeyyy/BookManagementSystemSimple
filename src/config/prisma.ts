@@ -9,9 +9,13 @@ if (!connectionString) {
 }
 
 const adapter = new PrismaPg({
-    connectionString
+    connectionString,
+    ssl: {
+        rejectUnauthorized: false
+    }
 });
 
 export const prisma = new PrismaClient({
-    adapter
+    adapter,
+    
 })
